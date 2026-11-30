@@ -207,6 +207,11 @@ TOKEN_USAGE_FILE = EnvVarLoader.get_str(
     "token_usage.json",
 )
 
+SCHEMA_METER_FILE = EnvVarLoader.get_str(
+    "QWENPAW_SCHEMA_METER_FILE",
+    "schema_meter.jsonl",
+)
+
 CONFIG_FILE = EnvVarLoader.get_str("QWENPAW_CONFIG_FILE", "config.json")
 
 HEARTBEAT_FILE = EnvVarLoader.get_str("QWENPAW_HEARTBEAT_FILE", "HEARTBEAT.md")

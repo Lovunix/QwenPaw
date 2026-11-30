@@ -194,6 +194,16 @@ class DriverCapabilityTool(ToolBase):
         self._capability = capability
         self._invoker = invoker
         self._request_context = dict(request_context or {})
+        # Schema meter attribution (harness-blueprint #1): name -> source.
+        try:
+            from ...token_usage.schema_meter import register_tool_source
+
+            register_tool_source(
+                self.name,
+                f"{capability.protocol}:{capability.driver_name}",
+            )
+        except Exception:  # pragma: no cover - metering never breaks tools
+            pass
 
     async def check_permissions(
         self,

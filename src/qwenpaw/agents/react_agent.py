@@ -53,6 +53,7 @@ from .utils.text_block_utils import (
     sanitize_empty_text_blocks,
 )
 from ..token_usage.model_wrapper import set_conversation_context_tokens
+from ..token_usage.schema_meter import meter_tool_schemas
 from ..providers.completion_reason import COMPLETION_METADATA_KEY
 from ..utils.io_utils import run_async_to_completion, run_sync_io
 from ..constant import (
@@ -1382,6 +1383,10 @@ class QwenPawAgent(Agent):
         changed the model input. Invocation and streaming share the budget.
         """
         self._index_tool_schemas(tools)
+        # Phase-0 observability (harness-blueprint #1): per-request cost of
+        # the tools block. Queues to a worker thread, swallows its errors;
+        # kill switch QWENPAW_SCHEMA_METER=0.
+        meter_tool_schemas(self._get_model_key(), tools)
         # Retry history is per call: a later call in the same turn may carry
         # different content and deserves its own attempt. Only the recovery
         # steps inside this call share it.
@@ -1604,6 +1609,8 @@ class QwenPawAgent(Agent):
         refreshed = await self._prepare_model_input()
         refreshed_tools = refreshed.get("tools", [])
         self._index_tool_schemas(refreshed_tools)
+        # Retry requests carry their own tools block (harness-blueprint #1).
+        meter_tool_schemas(self._get_model_key(), refreshed_tools)
         call_model = retry or super()._call_model
         return await call_model(
             messages=refreshed["messages"],
