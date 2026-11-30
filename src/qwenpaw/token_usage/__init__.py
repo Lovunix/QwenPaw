@@ -10,6 +10,11 @@ from .manager import (
     get_token_usage_manager,
 )
 from .model_wrapper import TokenRecordingModelWrapper
+from .schema_meter import (
+    flush_pending as flush_schema_meter,
+    meter_tool_schemas,
+    register_tool_source,
+)
 from .turn_usage import (
     TURN_USAGE_META_KEY,
     commit_turn_usage,
@@ -31,4 +36,7 @@ __all__ = [
     "persist_turn_usage",
     "commit_turn_usage",
     "discard_turn_usage",
+    "flush_schema_meter",
+    "meter_tool_schemas",
+    "register_tool_source",
 ]
